@@ -1,0 +1,105 @@
+name: Supabase Keepalive
+
+on:
+  schedule:
+    # Every 6 days at 3:00 AM UTC
+    # Cron doesn't support "every 6 days" natively, so we use
+    # every day but the script itself is idempotent and cheap.
+    # Running daily with a 6-day check is more reliable than trying
+    # to hit exact 6-day intervals with cron.
+    - cron: "0 3 */3 * *"  # Every 3 days at 3 AM UTC (safe margin)
+  
+  workflow_dispatch:  # Manual trigger from GitHub UI
+    inputs:
+      force_run:
+        description: "Force run even if recently executed"
+        required: false
+        default: "true"
+
+permissions:
+  issues: write
+  contents: read
+
+env:
+  # ---- Project Credentials ----
+  # Add your own project secrets here. For each project, you need:
+  #   PROJECTNAME_SUPABASE_URL: ${{ secrets.PROJECTNAME_SUPABASE_URL }}
+  #   PROJECTNAME_SUPABASE_ANON_KEY: ${{ secrets.PROJECTNAME_SUPABASE_ANON_KEY }}
+  #
+  # Example (uncomment and rename):
+  #   MYAPP_SUPABASE_URL: ${{ secrets.MYAPP_SUPABASE_URL }}
+  #   MYAPP_SUPABASE_ANON_KEY: ${{ secrets.MYAPP_SUPABASE_ANON_KEY }}
+  #
+  # Or pass all projects as a single JSON secret:
+  #   SUPABASE_PROJECTS: ${{ secrets.SUPABASE_PROJECTS }}
+  
+  # ---- Notification Credentials ----
+  STATUS_SUPABASE_URL: ${{ secrets.STATUS_SUPABASE_URL }}
+  STATUS_SUPABASE_ANON_KEY: ${{ secrets.STATUS_SUPABASE_ANON_KEY }}
+  NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+  SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+  PUSHOVER_USER_KEY: ${{ secrets.PUSHOVER_USER_KEY }}
+  PUSHOVER_APP_TOKEN: ${{ secrets.PUSHOVER_APP_TOKEN }}
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run Keepalive Script
+        run: node src/keepalive.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Send success email notification
+        if: success()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "[OK] Supabase Keepalive - All projects healthy"
+          body: |
+            Supabase Keepalive completed successfully.
+            
+            Time: ${{ github.event.repository.updated_at }}
+            Run: ${{ github.run_id }}
+            
+            All projects responded to ping. Next run in ~3 days.
+          to: ${{ secrets.NOTIFY_EMAIL }}
+          from: Supabase Keepalive <keepalive@opensourceforall.com>
+        continue-on-error: true  # Don't fail the job if email fails
+
+      - name: Send failure email notification
+        if: failure()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "[ALERT] Supabase Keepalive - Projects FAILED"
+          body: |
+            WARNING: One or more Supabase projects failed to respond.
+            
+            Check the GitHub Actions log: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            Check GitHub Issues for detailed failure report.
+            
+            IMMEDIATE ACTION REQUIRED:
+            1. Open Supabase Dashboard: https://supabase.com/dashboard
+            2. Check if any projects are paused
+            3. Restore paused projects manually
+            4. Verify API credentials in GitHub Secrets
+          to: ${{ secrets.NOTIFY_EMAIL }}
+          from: Supabase Keepalive <keepalive@opensourceforall.com>
+        continue-on-error: true

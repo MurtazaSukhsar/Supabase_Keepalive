@@ -1,0 +1,7 @@
+[
+  {
+    "name": "ExampleProject",
+    "envUrl": "EXAMPLE_SUPABASE_URL",
+    "envKey": "EXAMPLE_SUPABASE_ANON_KEY"
+  }
+]

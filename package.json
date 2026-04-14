@@ -1,0 +1,16 @@
+{
+  "name": "supabase-keepalive",
+  "version": "1.0.0",
+  "description": "Prevents Supabase free-tier projects from pausing due to 7-day inactivity. Built by OpenSourcePatents LLC.",
+  "main": "src/keepalive.js",
+  "scripts": {
+    "keepalive": "node src/keepalive.js",
+    "test": "node src/keepalive.js"
+  },
+  "keywords": ["supabase", "keepalive", "cron", "devops"],
+  "author": "Charlie Dowd / OpenSourcePatents LLC",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
