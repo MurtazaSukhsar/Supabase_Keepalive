@@ -192,7 +192,7 @@ async function pingProject(project) {
   console.log(`\n[PING] Pinging ${project.name}...`);
 
   // Primary ping: query the REST API health check endpoint
-  const restUrl = `${project.url}/rest/v1/`;
+  const restUrl = `${project.url}/rest/v1/products?select=id&limit=1`;
   const result = await fetchWithRetry(restUrl, {
     method: "GET",
     headers: {
