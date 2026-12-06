@@ -1,7 +1,1 @@
-[
-  {
-    "name": "ExampleProject",
-    "envUrl": "EXAMPLE_SUPABASE_URL",
-    "envKey": "EXAMPLE_SUPABASE_ANON_KEY"
-  }
-]
+[{"name": "jamali", "envUrl": "JAMALI_SUPABASE_URL", "envKey": "JAMALI_SUPABASE_ANON_KEY"}]
