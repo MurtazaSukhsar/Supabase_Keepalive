@@ -24,6 +24,8 @@ env:
   # ---- Project Credentials ----
   JAMALI_SUPABASE_URL: ${{ secrets.JAMALI_SUPABASE_URL }}
   JAMALI_SUPABASE_ANON_KEY: ${{ secrets.JAMALI_SUPABASE_ANON_KEY }}
+  SABTA_SUPABASE_URL: ${{ secrets.SABTA_SUPABASE_URL }}
+  SABTA_SUPABASE_ANON_KEY: ${{ secrets.SABTA_SUPABASE_ANON_KEY }}
   # Add your own project secrets here. For each project, you need:
   #   PROJECTNAME_SUPABASE_URL: ${{ secrets.PROJECTNAME_SUPABASE_URL }}
   #   PROJECTNAME_SUPABASE_ANON_KEY: ${{ secrets.PROJECTNAME_SUPABASE_ANON_KEY }}
